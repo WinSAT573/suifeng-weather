@@ -52,8 +52,46 @@ import io.github.neoruaa.glasmio.icons.SfIcon
 
 /** Disabled while home cards/tiles are being drag-reordered: backdrop
  * sampling under drag/placement transforms can leave chromatic stripe
- * residue on some GPUs, so edit mode uses a plain translucent fill. */
+ * residue on some GPUs, so edit mode uses a plain translucent fill.
+ * Also disabled by the README screenshot renderer: Robolectric's Skia
+ * samples the backdrop incorrectly (split-tone buttons, rectangular
+ * patches on cards), so screenshots use the same uniform glass. */
 val LocalGlassBackdropEnabled = compositionLocalOf { true }
+
+/** Specular rim for the uniform (no-backdrop) glass: bright top edge
+ * fading down, matching the rim drawn over real Liquid Glass cards. */
+fun glassRimBrush(): Brush = Brush.verticalGradient(
+    listOf(
+        Color.White.copy(alpha = 0.38f),
+        Color.White.copy(alpha = 0.14f),
+        Color.White.copy(alpha = 0.06f),
+        Color.Black.copy(alpha = 0.08f),
+    )
+)
+
+/**
+ * Round icon button in uniform translucent glass, used only when
+ * backdrop sampling is disabled (edit mode / screenshot rendering);
+ * the normal path keeps Glasmio's real Liquid Glass button.
+ */
+@Composable
+fun PlainGlassIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(Color.White.copy(alpha = 0.14f))
+            .border(1.dp, glassRimBrush(), androidx.compose.foundation.shape.CircleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null, onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
 
 val TextPrimary = Color.White
 // Contrast: secondary text at white 84%, tertiary at white 72% over darkened
@@ -144,7 +182,7 @@ fun GlassCard(
             modifier.clip(shape)
                 .background(Color.White.copy(alpha = 0.07f))
                 .background(Color.Black.copy(alpha = 0.05f + cardTintAlpha(sky) * 0.28f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+                .border(1.dp, glassRimBrush(), shape)
                 .then(if (onClick != null) Modifier.clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null, onClick = onClick,
@@ -835,7 +873,7 @@ fun MetricTile(
             modifier.height(136.dp).clip(shape)
                 .background(Color.White.copy(alpha = 0.07f))
                 .background(Color.Black.copy(alpha = 0.05f + cardTintAlpha(sky) * 0.28f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+                .border(1.dp, glassRimBrush(), shape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null, onClick = onClick,

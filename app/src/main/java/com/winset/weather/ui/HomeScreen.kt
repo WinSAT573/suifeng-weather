@@ -312,11 +312,20 @@ private fun TopBar(bundle: WeatherBundle?, callbacks: HomeCallbacks, modifier: M
             Modifier.fillMaxWidth().statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
         ) {
-            GlasmioIconButton(
-                onClick = callbacks.onOpenCities,
-                modifier = Modifier.size(44.dp).align(Alignment.TopStart),
-            ) {
-                SfIcon("location.fill", contentDescription = "城市管理", tint = TextPrimary, size = 20.dp)
+            if (LocalGlassBackdropEnabled.current) {
+                GlasmioIconButton(
+                    onClick = callbacks.onOpenCities,
+                    modifier = Modifier.size(44.dp).align(Alignment.TopStart),
+                ) {
+                    SfIcon("location.fill", contentDescription = "城市管理", tint = TextPrimary, size = 20.dp)
+                }
+            } else {
+                PlainGlassIconButton(
+                    onClick = callbacks.onOpenCities,
+                    modifier = Modifier.size(44.dp).align(Alignment.TopStart),
+                ) {
+                    SfIcon("location.fill", contentDescription = "城市管理", tint = TextPrimary, size = 20.dp)
+                }
             }
             Box(Modifier.align(Alignment.TopEnd)) {
                 GlasmioMenu(
@@ -326,11 +335,20 @@ private fun TopBar(bundle: WeatherBundle?, callbacks: HomeCallbacks, modifier: M
                     separatorCount = 2,
                     expandFromAnchor = Alignment.End,
                     anchor = { open ->
-                        GlasmioIconButton(
-                            onClick = open,
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            SfIcon("ellipsis", contentDescription = "更多", tint = TextPrimary, size = 20.dp)
+                        if (LocalGlassBackdropEnabled.current) {
+                            GlasmioIconButton(
+                                onClick = open,
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                SfIcon("ellipsis", contentDescription = "更多", tint = TextPrimary, size = 20.dp)
+                            }
+                        } else {
+                            PlainGlassIconButton(
+                                onClick = open,
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                SfIcon("ellipsis", contentDescription = "更多", tint = TextPrimary, size = 20.dp)
+                            }
                         }
                     },
                 ) { backdrop, close ->

@@ -128,8 +128,14 @@ fun PageScaffold(
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    GlasmioIconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
-                        SfIcon("chevron.backward", contentDescription = "返回", tint = TextPrimary, size = 18.dp)
+                    if (LocalGlassBackdropEnabled.current) {
+                        GlasmioIconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
+                            SfIcon("chevron.backward", contentDescription = "返回", tint = TextPrimary, size = 18.dp)
+                        }
+                    } else {
+                        PlainGlassIconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
+                            SfIcon("chevron.backward", contentDescription = "返回", tint = TextPrimary, size = 18.dp)
+                        }
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(title, color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)

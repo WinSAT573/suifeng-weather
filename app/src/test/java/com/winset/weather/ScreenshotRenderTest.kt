@@ -17,6 +17,7 @@ import com.winset.weather.data.WeatherBundle
 import com.winset.weather.ui.CitiesPage
 import com.winset.weather.ui.HomeCallbacks
 import com.winset.weather.ui.HomeScreen
+import com.winset.weather.ui.LocalGlassBackdropEnabled
 import com.winset.weather.ui.WeatherIconResolver
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
@@ -50,7 +51,9 @@ import java.io.File
  * evening observation/forecast. Other shots render at the captured
  * evening time. Glasmio's liquid-glass AGSL cannot compile under
  * Robolectric's Skia, so RuntimeShader/RenderEffect are shadowed to
- * no-ops: cards keep their backdrop blur, only refraction is absent.
+ * no-ops, and backdrop sampling is disabled outright (it renders as
+ * split-tone buttons and rectangular card patches): cards/buttons use
+ * uniform translucent glass with a specular rim instead.
  */
 /**
  * Glasmio's liquid-glass AGSL does not compile under Robolectric's Skia
@@ -184,6 +187,11 @@ class ScreenshotRenderTest {
             GlasmioIconProvider(resolver = WeatherIconResolver) {
                 CompositionLocalProvider(
                     LocalTextStyle provides TextStyle(fontFamily = fontFamily()),
+                    // Robolectric's Skia mis-samples the glass backdrop
+                    // (split-tone round buttons, rectangular patches on
+                    // cards). Screenshots use the uniform translucent
+                    // glass path; the real app keeps Liquid Glass.
+                    LocalGlassBackdropEnabled provides false,
                 ) { content() }
             }
         }
