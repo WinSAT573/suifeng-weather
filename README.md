@@ -6,13 +6,12 @@
 （基于 [Glasmio](https://github.com/neoruaa/Glasmio)），动效弹簧参数借自
 mochi-compose。国内数据优先、零付费 API、零密钥，学生开源项目。
 
-<!-- 截图占位：把截图放到 docs/screenshots/ 后取消注释
 <p align="center">
-  <img src="docs/screenshots/home.png" width="240" alt="主页" />
-  <img src="docs/screenshots/detail.png" width="240" alt="详情" />
-  <img src="docs/screenshots/tablet.png" width="360" alt="平板" />
+  <img src="docs/screenshots/home-day.jpg" width="220" alt="主页 · 晴" />
+  <img src="docs/screenshots/home-night-rain.jpg" width="220" alt="主页 · 夜雨" />
+  <img src="docs/screenshots/city-management.jpg" width="220" alt="城市管理" />
+  <img src="docs/screenshots/detail-pressure.jpg" width="220" alt="气压详情" />
 </p>
--->
 
 ## 功能
 
