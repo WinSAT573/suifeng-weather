@@ -173,6 +173,10 @@ class ScreenshotRenderTest {
     private val beijing get() = bundle("beijing", Station("54511", "北京", "北京", "北京"))
     private val guangzhou get() = bundle("guangzhou", Station("59287", "广州", "广东", "广州"))
     private val shenzhen get() = bundle("shenzhen", Station("59493", "深圳", "广东", "深圳"))
+    private val chengdu get() = bundle("chengdu", Station("S1003", "成都", "四川", "成都"))
+    private val wuhan get() = bundle("wuhan", Station("57494", "武汉", "湖北", "武汉"))
+    private val xian get() = bundle("xian", Station("V8870", "西安", "陕西", "西安"))
+    private val hangzhou get() = bundle("hangzhou", Station("58457", "杭州", "浙江", "杭州"))
 
     @Composable
     private fun Shot(content: @Composable () -> Unit) {
@@ -185,7 +189,36 @@ class ScreenshotRenderTest {
         }
     }
 
+    /** Real-phone status/navigation insets, marked visible. */
+    private fun applyInsets() {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(
+            composeRule.activity.window, false,
+        )
+        val decor = composeRule.activity.window.decorView
+        val insets = androidx.core.view.WindowInsetsCompat.Builder()
+            .setInsets(
+                androidx.core.view.WindowInsetsCompat.Type.statusBars(),
+                androidx.core.graphics.Insets.of(0, 99, 0, 0),
+            )
+            .setInsets(
+                androidx.core.view.WindowInsetsCompat.Type.navigationBars(),
+                androidx.core.graphics.Insets.of(0, 0, 0, 72),
+            )
+            .setVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars(), true)
+            .setVisible(androidx.core.view.WindowInsetsCompat.Type.navigationBars(), true)
+            .build()
+        androidx.core.view.ViewCompat.dispatchApplyWindowInsets(decor, insets)
+        fun dispatchAll(view: android.view.View) {
+            androidx.core.view.ViewCompat.dispatchApplyWindowInsets(view, insets)
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) dispatchAll(view.getChildAt(i))
+            }
+        }
+        dispatchAll(decor)
+    }
+
     private fun home(bundle: WeatherBundle) {
+        applyInsets()
         // Infinite particle/sky animations: never let the test clock
         // auto-advance (setContent would wait for idle forever).
         composeRule.mainClock.autoAdvance = false
@@ -208,21 +241,12 @@ class ScreenshotRenderTest {
 
     /** Let particles/animations settle, then capture the root. */
     private fun capture(name: String, settleMs: Long = 3_000) {
-        // Real-phone status/navigation bar insets (Robolectric reports 0,
-        // which would clip the floating top buttons at the screen edge).
-        val decor = composeRule.activity.window.decorView
-        val insets = android.view.WindowInsets.Builder()
-            .setInsets(
-                android.view.WindowInsets.Type.statusBars(),
-                android.graphics.Insets.of(0, 84, 0, 0),
-            )
-            .setInsets(
-                android.view.WindowInsets.Type.navigationBars(),
-                android.graphics.Insets.of(0, 0, 0, 72),
-            )
-            .build()
-        decor.dispatchApplyWindowInsets(insets)
-        composeRule.mainClock.advanceTimeBy(settleMs)
+        applyInsets()
+        var elapsed = 0L
+        while (elapsed < settleMs) {
+            composeRule.mainClock.advanceTimeBy(16)
+            elapsed += 16
+        }
         val file = File(outDir, name)
         composeRule.onRoot().captureRoboImage(file)
         println("captured ${file.absolutePath} (${file.length()} bytes)")
@@ -240,27 +264,32 @@ class ScreenshotRenderTest {
             it.copy(station = it.station.copy(lat = null, lon = null, tz = "Europe/London"))
         }
         home(bundle)
-        capture("home-beijing-clear.png")
+        capture("home-beijing-clear.png", settleMs = 4_000)
     }
 
+    /** Render captured evening data in daylight (see Beijing note). */
+    private fun daylight(bundle: WeatherBundle): WeatherBundle =
+        bundle.copy(station = bundle.station.copy(lat = null, lon = null, tz = "Europe/London"))
+
     @Test
-    fun shanghaiRainNightHome() {
-        home(shanghai)
-        capture("home-shanghai-rain.png")
+    fun shanghaiRainHome() {
+        home(daylight(shanghai))
+        capture("home-shanghai-rain.png", settleMs = 4_000)
     }
 
     @Test
     fun guangzhouRainWarningHome() {
-        home(guangzhou)
-        capture("home-guangzhou-rain.png")
+        home(daylight(guangzhou))
+        capture("home-guangzhou-rain.png", settleMs = 4_000)
     }
 
     @Test
     fun citiesPage() {
-        val bundles = listOf(shanghai, beijing, guangzhou, shenzhen)
+        val bundles = listOf(shanghai, beijing, guangzhou, shenzhen, chengdu, hangzhou, wuhan, xian)
         val cities = bundles.map { it.station }
         val byId = bundles.associateBy { it.station.id }
         composeRule.mainClock.autoAdvance = false
+        applyInsets()
         composeRule.setContent {
             Shot {
                 CitiesPage(

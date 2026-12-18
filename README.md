@@ -9,7 +9,7 @@ mochi-compose。国内数据优先、零付费 API、零密钥。
 
 <p align="center">
   <img src="docs/screenshots/home-beijing-clear.jpg" width="220" alt="北京 · 晴" />
-  <img src="docs/screenshots/home-shanghai-rain.jpg" width="220" alt="上海 · 夜雨" />
+  <img src="docs/screenshots/home-shanghai-rain.jpg" width="220" alt="上海 · 小雨" />
   <img src="docs/screenshots/city-management.jpg" width="220" alt="城市管理" />
   <img src="docs/screenshots/home-guangzhou-rain.jpg" width="220" alt="广州 · 中雨与寒冷预警" />
 </p>
