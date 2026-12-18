@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- sojson 中国天气网 mirror is HTTP-only; allow cleartext for this host only. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">t.weather.sojson.com</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

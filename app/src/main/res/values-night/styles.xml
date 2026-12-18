@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Weather" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#5EA9E6</item>
+        <item name="android:windowBackground">@drawable/window_background</item>
+        <item name="android:windowSplashScreenBackground">#0B1224</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Weather</item>
+    </style>
+
+    <style name="Animation.Weather" parent="android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/weather_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/weather_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/weather_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/weather_close_exit</item>
+    </style>
+</resources>

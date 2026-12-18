@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partly-cloudy glyph directly on the blue-grey gradient background,
+     centered inside the adaptive-icon safe zone, no tile/frame/border. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.92"
+        android:scaleY="0.92"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:translateX="-1.8"
+        android:translateY="2.8">
+        <!-- sun -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000"
+            android:pathData="M62,45 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:pathData="M62,32.5 v-3.5 M49.5,45 h-3.5 M74.5,45 h3.5 M53.2,36.2 l-2.5,-2.5 M70.8,36.2 l2.5,-2.5" />
+        <!-- cloud -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:fillColor="#00000000"
+            android:pathData="M42,73 L67,73 C73,73 77,69.5 77,65 C77,60.8 73.8,57.8 69.5,57.2 C68.2,50.8 62.8,46.5 56.2,46.5 C50.2,46.5 45.5,50 44,55.2 C39,55.6 35,59.6 35,64.5 C35,69.5 37.5,73 42,73 Z" />
+    </group>
+</vector>

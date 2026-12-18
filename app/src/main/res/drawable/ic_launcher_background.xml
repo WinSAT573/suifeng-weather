@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cloudy-sky blue-grey gradient, matching the in-app CLOUDY palette
+     (#4A7298 -> #7494B0 -> #A3B8C6). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0 h108 v108 h-108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="108"
+                android:type="linear">
+                <item android:offset="0" android:color="#4A7298" />
+                <item android:offset="0.55" android:color="#7494B0" />
+                <item android:offset="1" android:color="#A3B8C6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

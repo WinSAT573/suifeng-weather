@@ -1,0 +1,41 @@
+# Signing — never commit keys or signing config
+signing/
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Local machine config
+local.properties
+.local-maven/
+toolchain/
+
+# Gradle / Kotlin build output
+.gradle/
+.gradle-user/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Reference checkouts (not part of this project)
+ref-glasmio/
+ref-mochi/
+.seed/
+
+# Artifacts
+*.apk
+*.aab
+*.apks
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
