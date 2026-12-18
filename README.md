@@ -4,7 +4,7 @@
 
 一款原生 Android 天气 App：Kotlin + Jetpack Compose，Liquid Glass 视觉
 （基于 [Glasmio](https://github.com/neoruaa/Glasmio)），动效弹簧参数借自
-mochi-compose。国内数据优先、零付费 API、零密钥，学生开源项目。
+mochi-compose。国内数据优先、零付费 API、零密钥。
 
 <p align="center">
   <img src="docs/screenshots/home-day.jpg" width="220" alt="主页 · 晴" />

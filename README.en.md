@@ -5,7 +5,7 @@
 A native Android weather app: Kotlin + Jetpack Compose, Liquid Glass visuals
 (built on [Glasmio](https://github.com/neoruaa/Glasmio)), spring motion
 parameters borrowed from mochi-compose. China-first data, zero paid APIs,
-zero API keys — a student open-source project.
+zero API keys.
 
 <p align="center">
   <img src="docs/screenshots/home-day.jpg" width="220" alt="Home · Clear" />
