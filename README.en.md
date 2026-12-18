@@ -8,6 +8,13 @@ parameters borrowed from mochi-compose. China-first data, zero paid APIs,
 zero API keys.
 
 
+<p align="center">
+  <img src="docs/screenshots/home-beijing-clear.jpg" width="220" alt="Beijing · Clear" />
+  <img src="docs/screenshots/home-shanghai-rain.jpg" width="220" alt="Shanghai · Rainy night" />
+  <img src="docs/screenshots/city-management.jpg" width="220" alt="City management" />
+  <img src="docs/screenshots/home-guangzhou-rain.jpg" width="220" alt="Guangzhou · Rain and cold warning" />
+</p>
+
 ## Features
 
 - **Home**: city + large temperature, one-line going-out advice,

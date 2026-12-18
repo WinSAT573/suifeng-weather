@@ -24,6 +24,20 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "1536m"
+                it.systemProperty("roborazzi.test.record", "true")
+                // Robolectric resolves android-all from the seeded local
+                // repo instead of downloading it at test runtime.
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty(
+                    "robolectric.dependency.dir",
+                    rootProject.file(
+                        ".local-maven/org/robolectric/android-all-instrumented/" +
+                            "14-robolectric-10818077-i7",
+                    ).absolutePath,
+                )
+            }
         }
     }
     signingConfigs {
@@ -94,6 +108,9 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
+    // README screenshots rendered on the JVM (test-only, never in the APK).
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
 }
 
 // AGP's packaging resources.excludes does not cover library assets, so drop
