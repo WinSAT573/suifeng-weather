@@ -7,12 +7,6 @@ A native Android weather app: Kotlin + Jetpack Compose, Liquid Glass visuals
 parameters borrowed from mochi-compose. China-first data, zero paid APIs,
 zero API keys.
 
-<p align="center">
-  <img src="docs/screenshots/home-day.jpg" width="220" alt="Home · Clear" />
-  <img src="docs/screenshots/home-night-rain.jpg" width="220" alt="Home · Rainy night" />
-  <img src="docs/screenshots/city-management.jpg" width="220" alt="City management" />
-  <img src="docs/screenshots/detail-pressure.jpg" width="220" alt="Pressure detail" />
-</p>
 
 ## Features
 
