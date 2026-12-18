@@ -29,9 +29,13 @@ zero API keys — a student open-source project.
   (estimated and labeled), car wash, best exercise window
 - **Family care**: remark names on saved cities (e.g. "Mom's place") with
   an optional merged morning reminder
-- **Real-time rain particle engine**: multi-depth raindrops, gusts,
-  splash ripples, storm rain curtains and glass droplets, driven by real
-  precipitation intensity and wind; object pooling + adaptive quality
+- **Real-time weather visual engine**: a full scene system driven by real
+  weather data -- clear (sun glow, dust motes, time-of-day colour),
+  few-clouds / cloudy / overcast (layered volumetric cloud flow), rain /
+  storm (multi-depth drops, gusts, splashes, curtains, glass droplets),
+  thunder (random lightning), snow (rotating flakes), fog / haze / dust,
+  rainbow; scenes morph via parameter interpolation, object pooling +
+  adaptive quality, per-scene preview in settings
 - **Metric details**: feels-like, humidity, wind (compass follows phone
   heading), pressure, precipitation, visibility, sunrise/sunset, cloud
   cover and air quality, each a full page with truthful charts

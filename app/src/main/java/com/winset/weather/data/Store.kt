@@ -38,10 +38,17 @@ class Store(context: Context) {
         set(v) = prefs.edit().putString("data_source", v.name).apply()
 
     /** True once the user manually picks a city; manual choice wins over auto-location. */
-    /** Rain preview override for acceptance: 0 auto, 1 rain, 2 storm. */
-    var rainPreviewMode: Int
-        get() = prefs.getInt("rain_preview", 0)
-        set(v) = prefs.edit().putInt("rain_preview", v).apply()
+    /**
+     * Weather-scene preview override: 0 auto, 1 clear ... 9 fog.
+     * Migrates the old rain-only preview (1 rain -> 5, 2 storm -> 6).
+     */
+    var weatherPreviewMode: Int
+        get() = if (prefs.contains("weather_preview")) {
+            prefs.getInt("weather_preview", 0)
+        } else when (prefs.getInt("rain_preview", 0)) {
+            1 -> 5; 2 -> 6; else -> 0
+        }
+        set(v) = prefs.edit().putInt("weather_preview", v).apply()
 
     var manualCityChosen: Boolean
         get() = prefs.getBoolean("manual_city", false)

@@ -847,14 +847,14 @@ fun SettingsPage(
                             showSeparator = false,
                         ) { onFahrenheitChange(!fahrenheit) }
                         SettingsOptionRow(
-                            title = "雨效预览",
-                            value = when (RainPreview.mode) {
-                                1 -> "雨天"; 2 -> "暴雨"; else -> "自动（真实天气）"
-                            },
+                            title = "天气预览",
+                            value = WeatherPreview.labels
+                                .getOrElse(WeatherPreview.mode) { WeatherPreview.labels[0] },
                             showSeparator = true,
                         ) {
-                            RainPreview.mode = (RainPreview.mode + 1) % 3
-                            onRainPreviewChange(RainPreview.mode)
+                            WeatherPreview.mode =
+                                (WeatherPreview.mode + 1) % WeatherPreview.labels.size
+                            onRainPreviewChange(WeatherPreview.mode)
                         }
                         SettingsOptionRow(
                             title = "数据源",
@@ -895,7 +895,7 @@ fun SettingsPage(
                             modifier = Modifier.padding(top = 3.dp),
                         )
                         Text(
-                            "Glasmio · mochi 弹簧 · 版本 0.5.1",
+                            "Glasmio · mochi 弹簧 · 版本 0.6.0",
                             color = TextSecondary, fontSize = 12.5.sp, lineHeight = 16.sp,
                             modifier = Modifier.padding(top = 3.dp),
                         )

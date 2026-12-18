@@ -232,9 +232,10 @@ fun HomeScreen(
                 }
             }
             Box(Modifier.fillMaxSize()) {
-              // Real-time rain particles behind the glass cards (outside
-              // backdrop sampling, so rain never forces card re-sampling).
-              RainLayer(bundle)
+              // Real-time weather visual engine behind the glass cards
+              // (outside backdrop sampling, so particles never force
+              // card re-sampling).
+              WeatherLayer(bundle)
               Box(
                 Modifier.fillMaxSize().then(
                     if (recordPage) Modifier.glassBackdropSource(pageBackdrop)

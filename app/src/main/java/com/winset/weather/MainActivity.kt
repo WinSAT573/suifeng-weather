@@ -147,7 +147,7 @@ private fun WeatherApp(store: Store) {
     var lastRefreshStartedAt by remember { mutableStateOf(0L) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var fahrenheit by remember { mutableStateOf(store.useFahrenheit) }
-    remember { com.winset.weather.ui.RainPreview.mode = store.rainPreviewMode; true }
+    remember { com.winset.weather.ui.WeatherPreview.mode = store.weatherPreviewMode; true }
     var autoLocate by remember { mutableStateOf(store.autoLocate) }
     var warningNotify by remember { mutableStateOf(store.warningNotify) }
     var careNotify by remember { mutableStateOf(store.careNotify) }
@@ -452,7 +452,7 @@ private fun WeatherApp(store: Store) {
                 careNotify = careNotify,
                 dataSourceMode = dataSourceMode,
                 onBack = { backStack.removeAt(backStack.lastIndex) },
-                onRainPreviewChange = { store.rainPreviewMode = it },
+                onRainPreviewChange = { store.weatherPreviewMode = it },
                 onDataSourceModeChange = {
                     dataSourceMode = it
                     store.dataSourceMode = it

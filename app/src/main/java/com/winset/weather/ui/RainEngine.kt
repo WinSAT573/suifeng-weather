@@ -56,11 +56,11 @@ import kotlin.random.Random
  * because of rain.
  */
 
-/** Debug/preview override: 0 = auto (real data), 1 = rain, 2 = storm. */
-object RainPreview {
-    var mode by mutableIntStateOf(0)
-}
-
+/**
+ * Rain parameters now come from the unified scene mapping
+ * (WeatherEngine.sceneParams): condition text/code -> scene ->
+ * intensity, so rain, snow, fog etc. can never disagree.
+ */
 data class RainParams(
     /** 0 = dry .. 1 = storm. */
     val intensity: Float,
@@ -71,38 +71,8 @@ data class RainParams(
 )
 
 fun rainParams(bundle: WeatherBundle?): RainParams {
-    when (RainPreview.mode) {
-        1 -> return RainParams(0.55f, bundle?.now?.windSpeed?.toFloat()?.times(0.4f) ?: 1.2f, 0.85f)
-        2 -> return RainParams(1f, 6.5f, 1f)
-    }
-    if (bundle == null) return RainParams(0f, 0f, 0.5f)
-    val now = bundle.now
-    val text = now.condition
-    val textBase = when {
-        text.contains("暴雨") || text.contains("大暴雨") -> 1f
-        text.contains("大雨") -> 0.82f
-        text.contains("雷") -> 0.72f
-        text.contains("中雨") -> 0.58f
-        text.contains("雨夹雪") -> 0.42f
-        text.contains("小雨") || text.contains("毛毛雨") -> 0.34f
-        text.contains("阵雨") -> 0.5f
-        text.contains("雨") -> 0.48f
-        else -> 0f
-    }
-    // Measured precipitation (mm, roughly per hour) can raise intensity
-    // above the label, e.g. labelled 小雨 but 6mm falling.
-    val precip = now.precip?.toFloat()
-        ?: bundle.hourly.firstOrNull()?.precipMm?.toFloat()
-    val precipIntensity = if (precip != null && precip > 0f) {
-        (precip / 9f).coerceIn(0.15f, 1f)
-    } else 0f
-    val intensity = max(textBase, if (textBase > 0f) precipIntensity else 0f)
-    // Wind FROM direction -> horizontal component of where it blows TO.
-    val speed = now.windSpeed?.toFloat() ?: 0f
-    val deg = now.windDirDeg?.toFloat()
-    val windX = if (deg != null) -sin(deg * PI.toFloat() / 180f) * speed else speed * 0.35f
-    val cloud = ((now.cloudCover ?: 70.0) / 100.0).toFloat().coerceIn(0f, 1f)
-    return RainParams(intensity, windX, cloud)
+    val scene = sceneParams(bundle)
+    return RainParams(scene.rain, scene.windX, scene.cloud)
 }
 
 private class Drop {
@@ -219,15 +189,6 @@ private fun rememberRunning(): Boolean {
 @Composable
 fun RainLayer(bundle: WeatherBundle?, modifier: Modifier = Modifier) {
     val params = rainParams(bundle)
-    if (params.intensity <= 0f && RainPreview.mode == 0) {
-        // Still compose nothing when dry: zero cost on clear days.
-        // (Intensity easing-out is handled by keeping the layer while
-        // preview forces rain; a real dry transition fades via alpha
-        // below before this branch can trigger on refresh.)
-        if (bundle?.conditionKind?.name != "RAIN" &&
-            bundle?.conditionKind?.name != "THUNDER"
-        ) return
-    }
     val context = LocalContext.current
     val reduceMotion = remember {
         Settings.Global.getFloat(
@@ -279,7 +240,8 @@ fun RainLayer(bundle: WeatherBundle?, modifier: Modifier = Modifier) {
                     sim.step(dtMs / 1000f, paramsState.value)
                 }
                 last = now
-                frame++
+                // Idle when dry: no redraws until rain returns.
+                if (paramsState.value.intensity > 0f || sim.intensity > 0.004f) frame++
             }
         }
     }
