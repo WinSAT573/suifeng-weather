@@ -281,7 +281,11 @@ class ScreenshotRenderTest {
 
     @Test
     fun shanghaiRainHome() {
-        home(daylight(shanghai))
+        // Captured 2026-12-19 morning CST; Tokyo tz renders it in daylight
+        // (London would be night). Numbers are the real captured data.
+        home(shanghai.copy(
+            station = shanghai.station.copy(lat = null, lon = null, tz = "Asia/Tokyo"),
+        ))
         capture("home-shanghai-rain.png", settleMs = 4_000)
     }
 

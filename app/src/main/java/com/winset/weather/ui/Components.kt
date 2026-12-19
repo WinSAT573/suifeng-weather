@@ -950,11 +950,29 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
         bundle.now.condition.contains("雨") || bundle.now.condition.contains("雪")
     fun isWet(h: HourForecast) = (h.precipMm ?: 0.0) >= 0.1 ||
         h.condition.contains("雨") || h.condition.contains("雪")
-    fun hourText(epochMs: Long?): String {
+    // Relative day + time: a stop/start point can be days away, and a bare
+    // HH:mm reads as today ("约 11:00 前后停 / 还有约 38 小时").
+    fun whenText(epochMs: Long?): String {
         if (epochMs == null) return ""
+        val tz = java.util.TimeZone.getTimeZone("Asia/Shanghai")
         val fmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.CHINA)
-        fmt.timeZone = java.util.TimeZone.getTimeZone("Asia/Shanghai")
-        return fmt.format(java.util.Date(epochMs))
+        fmt.timeZone = tz
+        val time = fmt.format(java.util.Date(epochMs))
+        fun dayStart(ms: Long) = java.util.Calendar.getInstance(tz).apply {
+            timeInMillis = ms
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val diffDays = kotlin.math.round((dayStart(epochMs) - dayStart(nowMs)) / 86_400_000.0).toInt()
+        val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = epochMs }
+        return when (diffDays) {
+            0 -> time
+            1 -> "明天 $time"
+            2 -> "后天 $time"
+            -1 -> "昨天 $time"
+            else -> "${cal.get(java.util.Calendar.MONTH) + 1}月" +
+                "${cal.get(java.util.Calendar.DAY_OF_MONTH)}日 $time"
+        }
     }
     fun remainText(epochMs: Long?): String? {
         val diff = (epochMs ?: return null) - nowMs
@@ -999,8 +1017,14 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
     } else if (rainingNow) {
         val kind = if (bundle.now.condition.contains("雪")) "雨雪" else "雨"
         val stop = future.firstOrNull { !isWet(it) }
-        headline = if (stop != null) "正在下$kind · 约 ${hourText(stop.epochMs)} 前后停"
-        else "正在下$kind · 还会持续一段时间"
+        // Dated form drops "· 约" so 明天/后天 headlines stay on one line
+        // instead of wrapping inside 前后停; today keeps the original copy.
+        val stopWhen = stop?.let { whenText(it.epochMs) }
+        headline = when {
+            stopWhen == null -> "正在下$kind · 还会持续一段时间"
+            stopWhen.contains(' ') -> "正在下$kind，$stopWhen 前后停"
+            else -> "正在下$kind · 约 $stopWhen 前后停"
+        }
         subline = listOfNotNull(remainText(stop?.epochMs), intensityText(future.firstOrNull()?.precipMm))
             .joinToString(" · ")
     } else {
@@ -1013,13 +1037,13 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
             }
             hoursUntil != null && hoursUntil <= 24 -> {
                 val kind = if (start.condition.contains("雪")) "下雪" else "下雨"
-                headline = "约 ${hourText(start.epochMs)} 开始$kind"
+                headline = "约 ${whenText(start.epochMs)} 开始$kind"
                 subline = listOfNotNull(remainText(start.epochMs), intensityText(start.precipMm))
                     .joinToString(" · ")
             }
             else -> {
                 headline = "未来 24 小时无降水"
-                subline = "下一场降水约 ${start.dateLabel} ${hourText(start.epochMs)}"
+                subline = "下一场降水约 ${whenText(start.epochMs)}"
             }
         }
     }

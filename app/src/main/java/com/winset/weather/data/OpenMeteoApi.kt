@@ -72,8 +72,33 @@ object OpenMeteoApi {
         val aqiArr = hourly?.optJSONArray("us_aqi")
         val labels = mutableListOf<String>(); val values = mutableListOf<Double?>()
         if (times != null && aqiArr != null) {
+            // 48 hourly labels span days: mark tomorrow / later dates like
+            // hourDisplayLabel does, so the axis never repeats a bare 08时.
+            val zone = TimeZone.getTimeZone(tz.ifBlank { "Asia/Shanghai" })
+            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
+                .apply { timeZone = zone }
+            fun dayStart(ms: Long) = Calendar.getInstance(zone).apply {
+                timeInMillis = ms
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val todayStart = dayStart(System.currentTimeMillis())
             for (i in 0 until times.length()) {
-                labels += times.optString(i).substringAfter("T").substringBefore(":") + "时"
+                val raw = times.optString(i)
+                val hour = raw.substringAfter("T").substringBefore(":") + "时"
+                val epoch = runCatching { fmt.parse(raw)?.time }.getOrNull()
+                labels += if (epoch == null) hour else {
+                    val diffDays = kotlin.math.round(
+                        (dayStart(epoch) - todayStart) / 86_400_000.0,
+                    ).toInt()
+                    val cal = Calendar.getInstance(zone).apply { timeInMillis = epoch }
+                    when {
+                        diffDays <= 0 -> hour
+                        diffDays == 1 -> "明$hour"
+                        else -> "${cal.get(Calendar.MONTH) + 1}/" +
+                            "${cal.get(Calendar.DAY_OF_MONTH)} $hour"
+                    }
+                }
                 values += if (aqiArr.isNull(i)) null else aqiArr.optDouble(i)
             }
         }

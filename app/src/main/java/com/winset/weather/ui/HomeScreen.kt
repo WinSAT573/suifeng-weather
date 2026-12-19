@@ -1180,8 +1180,39 @@ private fun StaleCard(bundle: WeatherBundle) {
 
 @Composable
 private fun Footer(bundle: WeatherBundle) {
-    val time = bundle.now.observedAt?.substringAfterLast(' ')?.takeIf { it.isNotBlank() }
-        ?: return
+    // observedAt may carry a date ("2026/12/18 18:35"); keep a relative day
+    // when it is not today so stale data does not read as updated today.
+    // Sources that only give HH:mm stay as-is.
+    val observed = bundle.now.observedAt?.takeIf { it.isNotBlank() } ?: return
+    val time = run {
+        val tz = java.util.TimeZone.getTimeZone(bundle.station.tz)
+        val parsed = listOf("yyyy/MM/dd HH:mm", "yyyy-MM-dd HH:mm").firstNotNullOfOrNull { pattern ->
+            runCatching {
+                java.text.SimpleDateFormat(pattern, java.util.Locale.CHINA)
+                    .apply { timeZone = tz }.parse(observed)?.time
+            }.getOrNull()
+        }
+        if (parsed == null) {
+            observed.substringAfterLast(' ')
+        } else {
+            fun dayStart(ms: Long) = java.util.Calendar.getInstance(tz).apply {
+                timeInMillis = ms
+                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val diffDays = kotlin.math.round(
+                (dayStart(parsed) - dayStart(System.currentTimeMillis())) / 86_400_000.0,
+            ).toInt()
+            val hhmm = observed.substringAfterLast(' ')
+            val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = parsed }
+            when (diffDays) {
+                0 -> hhmm
+                -1 -> "昨天 $hhmm"
+                else -> "${cal.get(java.util.Calendar.MONTH) + 1}月" +
+                    "${cal.get(java.util.Calendar.DAY_OF_MONTH)}日 $hhmm"
+            }
+        }
+    }
     Text(
         "更新于 $time",
         color = TextSecondary, fontSize = 12.sp, maxLines = 1,
