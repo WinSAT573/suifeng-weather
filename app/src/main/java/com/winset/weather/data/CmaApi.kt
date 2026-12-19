@@ -63,9 +63,33 @@ object CmaApi {
         val supplementDeferred = if (mode == DataSourceMode.MIXED) {
             async(Dispatchers.IO) { SojsonApi.fetchSupplement(station) }
         } else null
+        // Phase cross-check (mixed mode): Open-Meteo hourly rain/snowfall
+        // amounts vote against CMA labels near freezing. Starts in
+        // parallel when coordinates are already known; otherwise it
+        // starts from the resolved station below, still overlapping the
+        // supplement wait. Failure degrades to plain CMA.
+        var auxDeferred = if (mode == DataSourceMode.MIXED &&
+            station.lat != null && station.lon != null
+        ) {
+            async(Dispatchers.IO) {
+                runCatching {
+                    OpenMeteoApi.fetchAuxHourly(station.lat, station.lon)
+                }.getOrDefault(emptyList())
+            }
+        } else null
         val view = viewDeferred.await()
         val hourlyRoot = hourlyDeferred.await()
         var bundle = parseBundle(station, view, hourlyRoot)
+        if (auxDeferred == null && mode == DataSourceMode.MIXED &&
+            bundle.station.lat != null && bundle.station.lon != null
+        ) {
+            val lat = bundle.station.lat; val lon = bundle.station.lon
+            auxDeferred = async(Dispatchers.IO) {
+                runCatching {
+                    OpenMeteoApi.fetchAuxHourly(lat, lon)
+                }.getOrDefault(emptyList())
+            }
+        }
         // Domestic supplement from 中国天气网 (sojson): days 8-15 + China AQI.
         // No city-code match or network failure degrades gracefully to CMA 7 days.
         // When the CMA station forecast is stale/missing (e.g. Changsha stuck
@@ -108,6 +132,11 @@ object CmaApi {
                     bundle = bundle.copy(daily = bundle.daily + supplement.extendedDaily)
                 }
             }
+        }
+        // Three-source phase/temperature cross-check (see Fusion.kt).
+        if (mode == DataSourceMode.MIXED) {
+            val aux = auxDeferred?.await() ?: emptyList()
+            bundle = fuseBundle(bundle, aux, supplement?.todayCondition)
         }
         bundle
         }

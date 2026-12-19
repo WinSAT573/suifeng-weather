@@ -115,6 +115,58 @@ object OpenMeteoApi {
         )
     }
 
+    /**
+     * Hourly rain/snowfall amounts for domestic phase cross-checking
+     * (mixed mode). Condition text is derived from the amounts, so a
+     * rain-to-snow change shows up at the hour it happens instead of
+     * being flattened by a 3-hourly label. Never shown as a source.
+     */
+    suspend fun fetchAuxHourly(lat: Double, lon: Double): List<HourForecast> =
+        withContext(Dispatchers.IO) {
+            val root = JSONObject(get(
+                "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+                    "&hourly=temperature_2m,precipitation,rain,snowfall,weather_code" +
+                    "&timezone=Asia%2FShanghai&forecast_days=3"
+            ))
+            val h = root.optJSONObject("hourly") ?: return@withContext emptyList()
+            val times = h.optJSONArray("time") ?: return@withContext emptyList()
+            fun num(k: String, i: Int): Double? {
+                val a = h.optJSONArray(k) ?: return null
+                return if (a.isNull(i)) null else a.optDouble(i).takeIf { !it.isNaN() }
+            }
+            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
+                .apply { timeZone = TimeZone.getTimeZone("Asia/Shanghai") }
+            (0 until times.length()).mapNotNull { i ->
+                val epoch = runCatching { fmt.parse(times.optString(i))?.time }
+                    .getOrNull() ?: return@mapNotNull null
+                val rain = num("rain", i) ?: 0.0
+                val snowCm = num("snowfall", i) ?: 0.0
+                val precip = num("precipitation", i)
+                val temp = num("temperature_2m", i)
+                // snowfall is cm/h; ~1cm snow ≈ 1mm water.
+                val condition = when {
+                    snowCm >= 0.05 && rain >= 0.1 -> "雨夹雪"
+                    snowCm >= 0.4 -> "中雪"
+                    snowCm >= 0.05 -> "小雪"
+                    rain >= 2.5 -> "中雨"
+                    rain >= 0.1 -> "小雨"
+                    else -> wmoText(num("weather_code", i)?.toInt() ?: -1)
+                }
+                HourForecast(
+                    timeLabel = times.optString(i).substringAfter("T")
+                        .substringBefore(":") + "时",
+                    epochMs = epoch,
+                    temp = temp,
+                    condition = condition,
+                    conditionCode = num("weather_code", i)?.toInt()?.toString(),
+                    precipMm = precip,
+                    precipProb = null,
+                    windSpeed = null,
+                    humidity = null,
+                )
+            }
+        }
+
     /** Days 8..16 only, for appending to a CMA 7-day forecast. */
     suspend fun fetchExtendedDaily(lat: Double, lon: Double): List<DayForecast> =
         withContext(Dispatchers.IO) {

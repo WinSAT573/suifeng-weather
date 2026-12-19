@@ -901,7 +901,7 @@ fun SettingsPage(
                             modifier = Modifier.padding(top = 3.dp),
                         )
                         Text(
-                            "Glasmio · mochi 弹簧 · 版本 0.6.1",
+                            "Glasmio · mochi 弹簧 · 版本 0.7.0",
                             color = TextSecondary, fontSize = 12.5.sp, lineHeight = 16.sp,
                             modifier = Modifier.padding(top = 3.dp),
                         )

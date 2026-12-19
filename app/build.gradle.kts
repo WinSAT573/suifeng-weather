@@ -15,8 +15,8 @@ android {
         applicationId = "com.winset.weather"
         minSdk = 31
         targetSdk = 37
-        versionCode = 33
-        versionName = "0.6.1"
+        versionCode = 34
+        versionName = "0.7.0"
     }
     buildFeatures {
         compose = true

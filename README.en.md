@@ -47,6 +47,12 @@ zero API keys.
   (animated), add back, or restore defaults
 - **Home-screen widget** (Glance), warning notifications (WorkManager),
   tablet layout, °C/°F toggle
+- **Multi-source cross-check**: in China hybrid mode three sources vote on
+  precipitation phase (rain / sleet / snow); a rain-to-snow change is called
+  out on the home screen ("raining now, turning to snow this afternoon")
+- **Weather x time-of-day palette**: clear, rain, snow, overcast and fog each
+  own a hue family, dawn/dusk warm the horizon, temperature bars use an
+  absolute colour scale, transitions crossfade
 - Cache-first instant open with silent refresh; location is only used
   on-device to match a city — no account, no personal data uploaded
 
@@ -58,7 +64,7 @@ No paid APIs and no embedded keys:
 | --- | --- |
 | China observations / hourly / warnings / metrics | [China Meteorological Administration](https://weather.cma.cn) public endpoints |
 | China days 8–15, AQI / PM2.5 | China Weather Network (via the sojson mirror API) |
-| Global cities | [Open-Meteo](https://open-meteo.com) |
+| Global cities; precipitation-phase cross-check in China | [Open-Meteo](https://open-meteo.com) |
 
 Data source is selectable in Settings: China hybrid (default) / CMA only /
 China Weather Network only; global cities always use Open-Meteo. Stale or

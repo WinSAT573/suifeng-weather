@@ -62,8 +62,8 @@ val LocalGlassBackdropEnabled = compositionLocalOf { true }
  * fading down, matching the rim drawn over real Liquid Glass cards. */
 fun glassRimBrush(): Brush = Brush.verticalGradient(
     listOf(
-        Color.White.copy(alpha = 0.38f),
-        Color.White.copy(alpha = 0.14f),
+        Color.White.copy(alpha = 0.26f),
+        Color.White.copy(alpha = 0.10f),
         Color.White.copy(alpha = 0.06f),
         Color.Black.copy(alpha = 0.08f),
     )
@@ -108,8 +108,8 @@ val TextTertiary = Color.White.copy(alpha = 0.72f)
 object DesignTokens {
     // Three hierarchy tiers: hero (no card) > primary cards (precip/hourly/
     // daily) > secondary tiles. Corner, padding and opacity step down by tier.
-    val CardCorner = 26.dp
-    val TileCorner = 20.dp
+    val CardCorner = 22.dp
+    val TileCorner = 18.dp
     val ChipCorner = 999.dp
     val ControlHeight = 44.dp
     val IconSize = 20.dp
@@ -122,7 +122,7 @@ object DesignTokens {
     val SpaceXl = 20.dp
     val CardPadding = SpaceLg
     val TilePadding = SpaceLg
-    val Gap = SpaceMd
+    val Gap = 14.dp
     // Desaturated accents, tuned to sit inside the blue-grey palette
     // instead of shouting over it (semantic warning hues stay readable).
     val AccentAmber = Color(0xFFE3A857)
@@ -141,13 +141,13 @@ object DesignTokens {
 object WeatherType {
     val Tabular = TextStyle(fontFeatureSettings = "tnum")
     val HeroTemp = TextStyle(
-        fontSize = 92.sp, lineHeight = 100.sp,
-        fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp,
+        fontSize = 96.sp, lineHeight = 104.sp,
+        fontWeight = FontWeight.Light, letterSpacing = (-1).sp,
         fontFeatureSettings = "tnum",
     )
-    val PageTitle = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+    val PageTitle = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Medium)
     val CardTitle = TextStyle(
-        fontSize = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp,
+        fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.8.sp,
     )
     val Body = TextStyle(fontSize = 15.sp, lineHeight = 21.sp)
     val BodySmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
@@ -218,8 +218,8 @@ fun GlassCard(
                 width = 1.dp,
                 brush = Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.38f),
-                        Color.White.copy(alpha = 0.10f),
+                        Color.White.copy(alpha = 0.26f),
+                        Color.White.copy(alpha = 0.08f),
                         Color.White.copy(alpha = 0.04f),
                         Color.Black.copy(alpha = 0.10f),
                     )
@@ -240,9 +240,9 @@ fun GlassCard(
 @Composable
 fun CardTitle(icon: String, title: String, trailing: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SfIcon(icon, contentDescription = null, tint = TextSecondary, size = DesignTokens.SmallIconSize)
+        SfIcon(icon, contentDescription = null, tint = TextTertiary, size = 15.dp)
         Spacer(Modifier.width(DesignTokens.SpaceSm))
-        Text(title, color = TextSecondary, style = WeatherType.CardTitle)
+        Text(title, color = TextTertiary, style = WeatherType.CardTitle)
         if (trailing != null) {
             Spacer(Modifier.weight(1f))
             Text(trailing, color = TextTertiary, style = WeatherType.Caption)
@@ -418,8 +418,11 @@ private fun TempBar(low: Double?, high: Double?, min: Double, max: Double, modif
                         .height(5.dp)
                         .clip(RoundedCornerShape(3.dp))
                         .background(
+                            // Absolute temperature scale: the same colour
+                            // means the same temperature every day, so a
+                            // cold week reads blue and a hot week orange.
                             Brush.horizontalGradient(
-                                listOf(DesignTokens.AccentBlue, DesignTokens.AccentGreen, DesignTokens.AccentAmber)
+                                listOf(tempColor(low ?: min), tempColor(high ?: max))
                             )
                         )
                 )
@@ -429,11 +432,37 @@ private fun TempBar(low: Double?, high: Double?, min: Double, max: Double, modif
     }
 }
 
+/** Absolute temperature colour scale (°C), shared by daily bars. */
+fun tempColor(tempC: Double): Color {
+    val stops = listOf(
+        -15.0 to Color(0xFF7E6FD8),
+        -5.0 to Color(0xFF5E9BD8),
+        0.0 to Color(0xFF62B8C9),
+        8.0 to Color(0xFF6FBF8F),
+        16.0 to Color(0xFFB8C95E),
+        24.0 to Color(0xFFF0B84A),
+        32.0 to Color(0xFFF07A3E),
+        40.0 to Color(0xFFE84E3E),
+    )
+    if (tempC <= stops.first().first) return stops.first().second
+    if (tempC >= stops.last().first) return stops.last().second
+    for (i in 0 until stops.lastIndex) {
+        val (t0, c0) = stops[i]
+        val (t1, c1) = stops[i + 1]
+        if (tempC in t0..t1) {
+            return androidx.compose.ui.graphics.lerp(
+                c0, c1, ((tempC - t0) / (t1 - t0)).toFloat(),
+            )
+        }
+    }
+    return stops.last().second
+}
+
 fun warningColor(level: String): Color = when {
-    level.contains("红") -> DesignTokens.AccentRed
-    level.contains("橙") -> DesignTokens.AccentOrange
-    level.contains("黄") -> DesignTokens.AccentYellow
-    level.contains("蓝") -> DesignTokens.AccentBlue
+    level.contains("红") -> Color(0xFFF04E45)
+    level.contains("橙") -> Color(0xFFF58A2E)
+    level.contains("黄") -> Color(0xFFF2C531)
+    level.contains("蓝") -> Color(0xFF4E9BE0)
     else -> Color(0xFFB0BEC5)
 }
 
@@ -904,7 +933,7 @@ private fun MetricTileContent(icon: String, title: String, value: String, subtit
                 Modifier.padding(start = 2.dp, top = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SfIcon(icon, contentDescription = null, tint = TextSecondary, size = DesignTokens.SmallIconSize)
+                SfIcon(icon, contentDescription = null, tint = TextTertiary, size = 15.dp)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     title, color = TextSecondary, fontSize = 13.sp,
@@ -981,13 +1010,50 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
         return if (mins >= 60) "还有约 ${mins / 60} 小时 ${mins % 60} 分"
         else "还有约 $mins 分钟"
     }
-    fun intensityText(mmPer3h: Double?): String = when {
-        mmPer3h == null || mmPer3h < 0.3 -> "小雨"
-        mmPer3h < 3.0 -> "小雨"
-        mmPer3h < 10.0 -> "中雨"
-        mmPer3h < 25.0 -> "大雨"
-        else -> "暴雨"
+    fun intensityText(mmPer3h: Double?, phase: com.winset.weather.data.PrecipPhase): String {
+        val base = when {
+            mmPer3h == null || mmPer3h < 3.0 -> "小"
+            mmPer3h < 10.0 -> "中"
+            mmPer3h < 25.0 -> "大"
+            else -> "暴"
+        }
+        return when (phase) {
+            com.winset.weather.data.PrecipPhase.SNOW ->
+                if (base == "暴") "暴雪" else base + "雪"
+            com.winset.weather.data.PrecipPhase.SLEET -> "雨夹雪"
+            else -> if (base == "暴") "暴雨" else base + "雨"
+        }
     }
+    // Daypart wording for a phase change: "下午转雪" reads better than
+    // a bare clock time, and never hides which day it belongs to.
+    fun daypartText(epochMs: Long): String {
+        val tz = java.util.TimeZone.getTimeZone("Asia/Shanghai")
+        val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = epochMs }
+        val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+        val part = when (hour) {
+            in 5..8 -> "明早"
+            in 9..11 -> "上午"
+            in 12..13 -> "中午"
+            in 14..17 -> "下午"
+            in 18..22 -> "今晚"
+            else -> "夜间"
+        }
+        fun dayStart(ms: Long) = java.util.Calendar.getInstance(tz).apply {
+            timeInMillis = ms
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val diffDays = kotlin.math.round(
+            (dayStart(epochMs) - dayStart(nowMs)) / 86_400_000.0
+        ).toInt()
+        return when (diffDays) {
+            0 -> part
+            1 -> if (part == "明早") "明早" else "明天$part"
+            2 -> "后天$part"
+            else -> whenText(epochMs)
+        }
+    }
+    val transition = com.winset.weather.data.phaseTransition(bundle, nowMs)
 
     val headline: String
     val subline: String?
@@ -1015,18 +1081,44 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
             else -> "出门记得带伞"
         }
     } else if (rainingNow) {
-        val kind = if (bundle.now.condition.contains("雪")) "雨雪" else "雨"
+        val kind = when (com.winset.weather.data.phaseOf(
+            bundle.now.condition, bundle.now.temp, bundle.now.precip,
+        )) {
+            com.winset.weather.data.PrecipPhase.SNOW -> "雪"
+            com.winset.weather.data.PrecipPhase.SLEET -> "雨夹雪"
+            else -> "雨"
+        }
         val stop = future.firstOrNull { !isWet(it) }
         // Dated form drops "· 约" so 明天/后天 headlines stay on one line
         // instead of wrapping inside 前后停; today keeps the original copy.
         val stopWhen = stop?.let { whenText(it.epochMs) }
         headline = when {
+            // Phase change inside this spell is the headline, not a
+            // footnote: "正在下雨，下午转雪".
+            transition != null -> {
+                val toText = when (transition.to) {
+                    com.winset.weather.data.PrecipPhase.SNOW -> "雪"
+                    com.winset.weather.data.PrecipPhase.SLEET -> "雨夹雪"
+                    else -> "雨"
+                }
+                "正在下$kind，${daypartText(transition.atEpochMs)}转$toText"
+            }
             stopWhen == null -> "正在下$kind · 还会持续一段时间"
             stopWhen.contains(' ') -> "正在下$kind，$stopWhen 前后停"
             else -> "正在下$kind · 约 $stopWhen 前后停"
         }
-        subline = listOfNotNull(remainText(stop?.epochMs), intensityText(future.firstOrNull()?.precipMm))
-            .joinToString(" · ")
+        subline = listOfNotNull(
+            // Stop time already in the headline unless the headline is
+            // the phase transition — then it belongs here.
+            if (transition != null) stop?.let { "${whenText(it.epochMs)} 前后停" }
+            else null,
+            remainText(stop?.epochMs),
+            intensityText(
+                future.firstOrNull()?.precipMm,
+                future.firstOrNull()?.let { com.winset.weather.data.phaseOf(it.condition, it.temp, it.precipMm) }
+                    ?: com.winset.weather.data.PrecipPhase.RAIN,
+            ),
+        ).joinToString(" · ")
     } else {
         val start = future.firstOrNull { isWet(it) }
         val hoursUntil = start?.epochMs?.let { (it - nowMs) / 3600_000.0 }
@@ -1036,10 +1128,21 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
                 subline = "暂时不用带伞"
             }
             hoursUntil != null && hoursUntil <= 24 -> {
-                val kind = if (start.condition.contains("雪")) "下雪" else "下雨"
+                val kind = when (com.winset.weather.data.phaseOf(
+                    start.condition, start.temp, start.precipMm,
+                )) {
+                    com.winset.weather.data.PrecipPhase.SNOW -> "下雪"
+                    com.winset.weather.data.PrecipPhase.SLEET -> "下雨夹雪"
+                    else -> "下雨"
+                }
                 headline = "约 ${whenText(start.epochMs)} 开始$kind"
-                subline = listOfNotNull(remainText(start.epochMs), intensityText(start.precipMm))
-                    .joinToString(" · ")
+                subline = listOfNotNull(
+                    remainText(start.epochMs),
+                    intensityText(
+                        start.precipMm,
+                        com.winset.weather.data.phaseOf(start.condition, start.temp, start.precipMm),
+                    ),
+                ).joinToString(" · ")
             }
             else -> {
                 headline = "未来 24 小时无降水"
@@ -1050,10 +1153,10 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
 
     GlassCard(bundle.skyKind, Modifier.fillMaxWidth()) {
         CardTitle("umbrella.fill", "降水", trailing = trailing)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
-            headline, color = TextPrimary, fontSize = 26.sp,
-            fontWeight = FontWeight.SemiBold, lineHeight = 32.sp,
+            headline, color = TextPrimary, fontSize = 24.sp,
+            fontWeight = FontWeight.Medium, lineHeight = 30.sp,
         )
         if (!subline.isNullOrBlank()) {
             Spacer(Modifier.height(6.dp))
@@ -1080,13 +1183,25 @@ fun PrecipCountdownBar(bundle: com.winset.weather.data.WeatherBundle) {
                             style = WeatherType.Tabular,
                         )
                         Spacer(Modifier.height(6.dp))
+                        // Bar colour = precipitation phase, not a fixed
+                        // orange: rain blue, sleet pale cyan, snow
+                        // near-white. Narrower bars read as data, not blobs.
+                        val barColor = when (com.winset.weather.data.phaseOf(
+                            point.condition, point.temp, point.precipMm,
+                        )) {
+                            com.winset.weather.data.PrecipPhase.SNOW ->
+                                Color(0xFFE8F1F8)
+                            com.winset.weather.data.PrecipPhase.SLEET ->
+                                Color(0xFFA8D4E6)
+                            else -> Color(0xFF6FB7E8)
+                        }
                         Box(
-                            Modifier.width(26.dp)
-                                .height((8 + 56 * (mm / maxMm)).dp)
-                                .clip(RoundedCornerShape(13.dp))
+                            Modifier.width(18.dp)
+                                .height((6 + 52 * (mm / maxMm)).dp)
+                                .clip(RoundedCornerShape(9.dp))
                                 .background(
-                                    if (mm >= 0.1) DesignTokens.AccentAmber
-                                    else Color.White.copy(alpha = 0.25f)
+                                    if (mm >= 0.1) barColor.copy(alpha = 0.92f)
+                                    else Color.White.copy(alpha = 0.22f)
                                 )
                         )
                         Spacer(Modifier.height(8.dp))
@@ -1141,7 +1256,7 @@ fun LifeIndicesCard(bundle: com.winset.weather.data.WeatherBundle) {
 private fun LifeCell(icon: String, label: String, value: String, detail: String, modifier: Modifier = Modifier) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SfIcon(icon, contentDescription = null, tint = TextSecondary, size = DesignTokens.SmallIconSize)
+            SfIcon(icon, contentDescription = null, tint = TextTertiary, size = 15.dp)
             Spacer(Modifier.width(6.dp))
             Text(label, color = TextSecondary, style = WeatherType.Caption)
         }

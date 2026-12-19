@@ -59,42 +59,48 @@ private data class SkyPalette(
     val glowA: Color, val glowB: Color, val glowWarm: Color,
 )
 
-/** Daytime palette per condition (glow colours carry their own alpha). */
+/**
+ * Daytime palette per condition (glow colours carry their own alpha).
+ * Each condition owns a distinct hue family — clear sky blue warming
+ * toward the horizon, rain teal-grey, snow ice-blue to near-white,
+ * overcast neutral grey, fog warm grey — so the screen never sits in
+ * one blue-grey register all day.
+ */
 private fun dayPalette(kind: SkyKind): SkyPalette = when (kind) {
     SkyKind.CLEAR -> SkyPalette(
-        Color(0xFF2F6BAE), Color(0xFF5E9BD2), Color(0xFF9CC2E2),
-        Color(0xFFBFE0FF).copy(alpha = 0.30f), Color(0xFF7FB6E8).copy(alpha = 0.22f),
-        Color(0xFFFFE3B0).copy(alpha = 0.16f),
+        Color(0xFF2F7FD0), Color(0xFF6FB1E4), Color(0xFFB9D9EF),
+        Color(0xFFCFEAFF).copy(alpha = 0.34f), Color(0xFF8FC4F0).copy(alpha = 0.24f),
+        Color(0xFFFFD98F).copy(alpha = 0.26f),
     )
     SkyKind.CLOUDY -> SkyPalette(
-        Color(0xFF3E6488), Color(0xFF6787A2), Color(0xFF9AB2C2),
-        Color(0xFFA9C4DC).copy(alpha = 0.24f), Color(0xFF7E9DB8).copy(alpha = 0.20f),
-        Color(0xFFE8D9BE).copy(alpha = 0.10f),
+        Color(0xFF3E74AC), Color(0xFF739CC0), Color(0xFFAEC8DA),
+        Color(0xFFBDD8EE).copy(alpha = 0.28f), Color(0xFF8FB2CC).copy(alpha = 0.22f),
+        Color(0xFFF2DCAE).copy(alpha = 0.16f),
     )
     SkyKind.OVERCAST -> SkyPalette(
-        Color(0xFF42586C), Color(0xFF61788C), Color(0xFF93A9B8),
-        Color(0xFF9FB4C6).copy(alpha = 0.20f), Color(0xFF74899E).copy(alpha = 0.18f),
-        Color(0xFFD8D2C2).copy(alpha = 0.07f),
+        Color(0xFF55636E), Color(0xFF7E8C96), Color(0xFFAEB9C0),
+        Color(0xFFC2CDD4).copy(alpha = 0.22f), Color(0xFF93A3AD).copy(alpha = 0.20f),
+        Color(0xFFE4DCC8).copy(alpha = 0.09f),
     )
     SkyKind.RAIN -> SkyPalette(
-        Color(0xFF2B4258), Color(0xFF47637C), Color(0xFF7590A4),
-        Color(0xFF8FAEC6).copy(alpha = 0.20f), Color(0xFF5E7E9A).copy(alpha = 0.18f),
-        Color(0xFFCBB99E).copy(alpha = 0.06f),
+        Color(0xFF2E4A5E), Color(0xFF4E7186), Color(0xFF7E9CA8),
+        Color(0xFF9FC2CC).copy(alpha = 0.22f), Color(0xFF67879A).copy(alpha = 0.20f),
+        Color(0xFFD8C4A2).copy(alpha = 0.07f),
     )
     SkyKind.THUNDER -> SkyPalette(
-        Color(0xFF22364E), Color(0xFF3A506A), Color(0xFF627C94),
-        Color(0xFF7E9AB8).copy(alpha = 0.20f), Color(0xFF4E6A88).copy(alpha = 0.18f),
-        Color(0xFFB9A888).copy(alpha = 0.05f),
+        Color(0xFF26344E), Color(0xFF3E5270), Color(0xFF647A96),
+        Color(0xFF8AA4C4).copy(alpha = 0.22f), Color(0xFF556E8E).copy(alpha = 0.20f),
+        Color(0xFFC8B28E).copy(alpha = 0.06f),
     )
     SkyKind.SNOW -> SkyPalette(
-        Color(0xFF4E6E8E), Color(0xFF7598B4), Color(0xFFAAC4D6),
-        Color(0xFFD6E6F2).copy(alpha = 0.26f), Color(0xFF9AB8D0).copy(alpha = 0.20f),
-        Color(0xFFF2E4CC).copy(alpha = 0.10f),
+        Color(0xFF6E8FB0), Color(0xFFA9C4DC), Color(0xFFE3EEF7),
+        Color(0xFFF2F8FC).copy(alpha = 0.30f), Color(0xFFBDD4E8).copy(alpha = 0.24f),
+        Color(0xFFF6E3C2).copy(alpha = 0.14f),
     )
     SkyKind.FOG -> SkyPalette(
-        Color(0xFF4A6276), Color(0xFF6E8496), Color(0xFF9EB2BE),
-        Color(0xFFB4C4D0).copy(alpha = 0.22f), Color(0xFF8498A8).copy(alpha = 0.18f),
-        Color(0xFFE2D8C4).copy(alpha = 0.07f),
+        Color(0xFF5E6A72), Color(0xFF87939A), Color(0xFFB4BCBC),
+        Color(0xFFCBD2CE).copy(alpha = 0.24f), Color(0xFF9AA6A4).copy(alpha = 0.20f),
+        Color(0xFFEADFC2).copy(alpha = 0.12f),
     )
     SkyKind.NIGHT -> dayPalette(SkyKind.CLEAR)
 }
@@ -129,10 +135,14 @@ private fun nightPalette(kind: SkyKind): SkyPalette = when (kind) {
     )
 }
 
-/** Extra dark tint alpha cards apply over bright skies (readability). */
+/** Extra dark tint alpha cards apply over bright skies (readability).
+ *  Snow/clear skies are now much brighter, so their cards darken more
+ *  to keep white text at contrast. */
 fun cardTintAlpha(kind: SkyKind): Float = when (kind) {
-    SkyKind.CLEAR, SkyKind.CLOUDY, SkyKind.SNOW -> 0.30f
-    SkyKind.OVERCAST, SkyKind.FOG -> 0.22f
+    SkyKind.SNOW -> 0.42f
+    SkyKind.CLEAR -> 0.34f
+    SkyKind.CLOUDY -> 0.30f
+    SkyKind.OVERCAST, SkyKind.FOG -> 0.26f
     else -> 0.16f
 }
 
@@ -234,21 +244,42 @@ private fun SkyBackground(bundle: WeatherBundle?, fallbackKind: SkyKind, modifie
 
     val day = dayPalette(kind)
     val night = nightPalette(kind)
-    val top = lerp(night.top, day.top, daylight)
-    val mid = lerp(night.mid, day.mid, daylight)
+    // Dawn/dusk: indigo zenith melting into an orange horizon. The
+    // twilight term peaks at sunrise/sunset and is gone by mid-morning,
+    // so the warm band is a time-of-day event, not a permanent tint.
     val warmStrength = twilight * when (kind) {
-        SkyKind.CLEAR -> 0.80f
-        SkyKind.CLOUDY -> 0.58f
-        SkyKind.SNOW -> 0.40f
-        SkyKind.OVERCAST, SkyKind.FOG -> 0.26f
-        else -> 0.15f
+        SkyKind.CLEAR -> 0.92f
+        SkyKind.CLOUDY -> 0.72f
+        SkyKind.SNOW -> 0.52f
+        SkyKind.OVERCAST, SkyKind.FOG -> 0.34f
+        else -> 0.20f
     }
-    val horizonWarm = if (sunProgress < 0.5f) Color(0xFFF0A468) else Color(0xFFEC875C)
-    val bottom = lerp(lerp(night.bottom, day.bottom, daylight), horizonWarm, warmStrength * 0.55f)
-    val midWarm = lerp(mid, horizonWarm, warmStrength * 0.16f)
-    val glowA = lerp(night.glowA, day.glowA, daylight)
-    val glowB = lerp(night.glowB, day.glowB, daylight)
-    val glowWarm = lerp(night.glowWarm, day.glowWarm, daylight)
+    val horizonWarm = if (sunProgress < 0.5f) Color(0xFFF2A65A) else Color(0xFFE87A4E)
+    val twilightTop = Color(0xFF3B3F6B)
+    val topTarget = lerp(
+        lerp(night.top, day.top, daylight), twilightTop, warmStrength * 0.45f,
+    )
+    val midTarget = lerp(
+        lerp(night.mid, day.mid, daylight), horizonWarm, warmStrength * 0.28f,
+    )
+    val bottomTarget = lerp(
+        lerp(night.bottom, day.bottom, daylight), horizonWarm, warmStrength * 0.68f,
+    )
+    // Animate palette changes (city switch, condition change, dawn)
+    // instead of snapping: ~900ms colour crossfade, no flash.
+    val colorSpec = androidx.compose.animation.core.tween<Color>(900)
+    val top by androidx.compose.animation.animateColorAsState(topTarget, colorSpec, label = "skyTop")
+    val midWarm by androidx.compose.animation.animateColorAsState(midTarget, colorSpec, label = "skyMid")
+    val bottom by androidx.compose.animation.animateColorAsState(bottomTarget, colorSpec, label = "skyBottom")
+    val glowA by androidx.compose.animation.animateColorAsState(
+        lerp(night.glowA, day.glowA, daylight), colorSpec, label = "skyGlowA",
+    )
+    val glowB by androidx.compose.animation.animateColorAsState(
+        lerp(night.glowB, day.glowB, daylight), colorSpec, label = "skyGlowB",
+    )
+    val glowWarm by androidx.compose.animation.animateColorAsState(
+        lerp(night.glowWarm, day.glowWarm, daylight), colorSpec, label = "skyGlowWarm",
+    )
     val isNight = daylight < 0.35f
 
     // Slow drift for the glow spots (20-40s cycles). Read only inside
@@ -415,13 +446,13 @@ private fun CloudFlow(drift: () -> Float) {
 
 /** Card tint in the same hue family as the sky (clean, never grey-black). */
 fun cardTintColor(kind: SkyKind): Color = when (kind) {
-    SkyKind.CLEAR -> Color(0xFF1D4E7E)
-    SkyKind.CLOUDY -> Color(0xFF2A4E6E)
-    SkyKind.OVERCAST -> Color(0xFF33495E)
-    SkyKind.RAIN -> Color(0xFF243C52)
-    SkyKind.THUNDER -> Color(0xFF1E3049)
-    SkyKind.SNOW -> Color(0xFF3A5A7A)
-    SkyKind.FOG -> Color(0xFF3C5266)
+    SkyKind.CLEAR -> Color(0xFF1D5A96)
+    SkyKind.CLOUDY -> Color(0xFF2A5A80)
+    SkyKind.OVERCAST -> Color(0xFF3E4C56)
+    SkyKind.RAIN -> Color(0xFF26465A)
+    SkyKind.THUNDER -> Color(0xFF223354)
+    SkyKind.SNOW -> Color(0xFF46688A)
+    SkyKind.FOG -> Color(0xFF4A565C)
     SkyKind.NIGHT -> Color(0xFF0A1424)
 }
 

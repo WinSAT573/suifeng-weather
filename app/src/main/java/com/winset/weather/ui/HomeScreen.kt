@@ -750,7 +750,7 @@ private fun Hero(bundle: WeatherBundle, fahrenheit: Boolean) {
             Text(
                 listOf(bundle.station.name, bundle.station.regionText)
                     .filter { it.isNotBlank() }.joinToString(" · "),
-                color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Medium,
                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }

@@ -38,8 +38,26 @@ fun goingOutAdvice(bundle: WeatherBundle): String {
         (it.precipMm ?: 0.0) >= 0.1 || it.condition.contains("雨") || it.condition.contains("雪")
     }
     val rainingNow = condition.contains("雨") || condition.contains("雪")
+    // Rain turning to snow later today changes the advice, not just
+    // the umbrella: say so in the hero line.
+    val transition = com.winset.weather.data.phaseTransition(bundle)
+    val turnsSnow = transition != null &&
+        transition.to == com.winset.weather.data.PrecipPhase.SNOW &&
+        transition.atEpochMs - System.currentTimeMillis() < 18 * 3600_000L
+    val snowWhen = transition?.let {
+        val hour = java.util.Calendar.getInstance(
+            java.util.TimeZone.getTimeZone("Asia/Shanghai")
+        ).apply { timeInMillis = it.atEpochMs }.get(java.util.Calendar.HOUR_OF_DAY)
+        when (hour) {
+            in 5..11 -> "上午"
+            in 12..17 -> "下午"
+            else -> "今晚"
+        }
+    } ?: "下午"
     val umbrella = when {
+        condition.contains("雨夹雪") -> "带伞，路面防滑"
         condition.contains("雪") -> "路面防滑"
+        rainingNow && turnsSnow -> "带伞，${snowWhen}转雪防滑"
         rainingNow -> "带伞"
         precipSoon -> "记得带伞"
         else -> "不用带伞"

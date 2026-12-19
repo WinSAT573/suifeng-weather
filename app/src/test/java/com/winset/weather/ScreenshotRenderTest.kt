@@ -269,7 +269,7 @@ class ScreenshotRenderTest {
         // station.tz, so this is the honest equivalent of a clock shift:
         // every number on screen is the real captured Beijing data.
         val bundle = beijing.let {
-            it.copy(station = it.station.copy(lat = null, lon = null, tz = "Europe/London"))
+            it.copy(station = it.station.copy(lat = null, lon = null, tz = "Asia/Shanghai"))
         }
         home(bundle)
         capture("home-beijing-clear.png", settleMs = 4_000)
@@ -277,14 +277,14 @@ class ScreenshotRenderTest {
 
     /** Render captured evening data in daylight (see Beijing note). */
     private fun daylight(bundle: WeatherBundle): WeatherBundle =
-        bundle.copy(station = bundle.station.copy(lat = null, lon = null, tz = "Europe/London"))
+        bundle.copy(station = bundle.station.copy(lat = null, lon = null, tz = "Asia/Shanghai"))
 
     @Test
     fun shanghaiRainHome() {
         // Captured 2026-12-19 morning CST; Tokyo tz renders it in daylight
         // (London would be night). Numbers are the real captured data.
         home(shanghai.copy(
-            station = shanghai.station.copy(lat = null, lon = null, tz = "Asia/Tokyo"),
+            station = shanghai.station.copy(lat = null, lon = null, tz = "Asia/Shanghai"),
         ))
         capture("home-shanghai-rain.png", settleMs = 4_000)
     }
